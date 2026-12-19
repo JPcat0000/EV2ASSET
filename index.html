@@ -346,7 +346,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
             <button id="cycleZoomBtn" class="hud-btn hud-text-btn" type="button" title="數位變焦" aria-label="切換變焦">1x</button>
             <button id="cycleModeBtn" class="hud-btn hud-text-btn" type="button" title="掃描框比例" aria-label="切換一維或QR框">1D+QR</button>
-            <button id="autoAssistBtn" class="hud-btn hud-text-btn active" type="button" title="自動辨識（無條碼時自動比對物件與文字）" aria-label="切換自動辨識">自動:開</button>
+            <button id="autoAssistBtn" class="hud-btn hud-text-btn active" type="button" title="自動辨識（無條碼時自動比對物件與文字）" aria-label="切換自動辨識">自動</button>
             <button id="hudOcrBtn" class="hud-btn hud-text-btn" type="button" title="擷取鏡頭文字 (OCR)" aria-label="掃描文字 OCR">OCR</button>
             <button id="hudVisualBtn" class="hud-btn hud-text-btn" type="button" title="拍攝物件去背與視覺比對" aria-label="物件掃描比對">物件</button>
             <label class="hud-btn" for="photoDecodeInput" title="拍照高解析辨識條碼" aria-label="拍照辨識">
@@ -2206,7 +2206,7 @@ window.AssetVisualEngine = (() => {
         : '對準資產條碼或 QR Code，保持約 10–20 公分距離'; } else {
       $('#cameraHintPill').textContent = '點擊開啟相機掃描，或直接手動輸入資產編號'; }
     const ab = $('#autoAssistBtn');
-    if (ab) { const on = state.settings.autoAssist !== false; ab.textContent = on ? '自動:開' : '自動:關'; ab.classList.toggle('active', on); } }
+    if (ab) { const on = state.settings.autoAssist !== false; ab.classList.toggle('active', on); } }
   let autoAssistTimer = null, autoAssistBusy = false, lastBarcodeDetectAt = 0, lastAutoAssistHitAt = 0;
   function stopAutoAssistLoop() { if (autoAssistTimer) { clearInterval(autoAssistTimer); autoAssistTimer = null; } autoAssistBusy = false; }
   async function runAutoAssistOnce() {
