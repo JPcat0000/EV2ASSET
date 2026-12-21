@@ -319,6 +319,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
       <button class="nav-btn" data-tab="ocr" type="button">文字</button>
       <button class="nav-btn" data-tab="inventory" type="button">清單<span id="navIssueBadge" class="nav-badge-inline hidden">0</span></button>
       <button class="nav-btn" data-tab="data" type="button">資料</button>
+      <button id="toggleHeaderBtn" class="nav-btn nav-collapse-btn" type="button" title="收合／展開頂部標題與PDA列" aria-expanded="true">▲</button>
     </nav>
     <main class="main-viewport">
       <section id="viewScan" class="tab-view active" data-scan-mode="scan" aria-label="條碼掃描">
@@ -2514,6 +2515,10 @@ window.AssetVisualEngine = (() => {
       if (!bar || !btn) return;
       const collapsed = bar.classList.toggle('collapsed');
       btn.textContent = collapsed ? '▼' : '▲'; btn.setAttribute('aria-expanded', String(!collapsed)); });
+    $('#toggleHeaderBtn')?.addEventListener('click', () => {
+      const btn = $('#toggleHeaderBtn');
+      const collapsed = document.body.classList.toggle('header-collapsed');
+      if (btn) { btn.textContent = collapsed ? '▼' : '▲'; btn.setAttribute('aria-expanded', String(!collapsed)); } });
     $('#topCamToggleBtn')?.addEventListener('click', () => {
       if (window.AssetScannerEngine.getStatus().running) stopCamera(); else startCamera(); });
     $('#toggleSoftKbBtn')?.addEventListener('click', () => {
@@ -2676,7 +2681,9 @@ body.jp-eda-dark textarea { background: #0D1117 !important; color: #E6EDF3 !impo
 #jp-pda-hud .jp-btn.active { background: #238636; border-color: #2EA043; color: #fff; }
 #jp-pda-hud .jp-btn.warn { background: #9E6A03; border-color: #D29922; color: #fff; }
 #jp-pda-hud .jp-tag { margin-left: auto; color: #8B949E; font-size: 10px; white-space: nowrap; }
-.top-tab-bar { flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--surface); border-bottom: 1px solid var(--border); z-index: 20; }
+.top-tab-bar { flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, 1fr) 34px; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 20; }
+.top-tab-bar .nav-collapse-btn { font-size: 12px; color: var(--text-muted); border-left: 1px solid var(--border); }
+body.header-collapsed .top-bar, body.header-collapsed #jp-pda-hud { display: none !important; }
 .top-tab-bar .nav-btn { height: 40px; border: none; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; border-bottom: 2px solid transparent; padding: 0 2px; }
 .top-tab-bar .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-soft); }
 .nav-badge-inline { font-size: 10px; padding: 1px 4px; border-radius: 999px; background: var(--err); color: #fff; font-weight: 700; }
