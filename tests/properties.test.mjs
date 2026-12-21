@@ -216,3 +216,19 @@ test('P9 [Counterexample #4]: generateNextTempId produces a fresh ID even with h
   const nextId = app.generateNextTempId();
   assert.ok(!app.getAssetByCode().has(app.normalizeCode(nextId)), `generateNextTempId collided with existing ID: ${nextId}`);
 });
+
+test('P10 [Feature]: split create (markScanned:false) leaves asset unscanned until confirmAssetScan, and normalizes full-width ASCII', () => {
+  const { app } = loadAppFromHtml();
+  setupDataset(app, [['BASE-1', 'Base', '', '', '1F', '']]);
+  const added = app.addAssetToMasterList({ rawId: 'ＡＳＴ－９９９', name: 'New', location: '1F', skipCloudSync: true, markScanned: false });
+  assert.equal(added.id, 'AST-999');
+  let st = app.getStats();
+  assert.equal(st.total, 2);
+  assert.equal(st.scanned, 0);
+  assert.equal(st.missing, 2);
+
+  app.confirmAssetScan(added.key);
+  st = app.getStats();
+  assert.equal(st.scanned, 1);
+  assert.equal(st.missing, 1);
+});

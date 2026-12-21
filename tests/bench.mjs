@@ -107,7 +107,7 @@ export function loadAppFromHtml(filePath = htmlPath) {
     if (code.includes('function processScannedCode') && !code.includes('window.__APP_TEST__')) {
       code = code.replace(
         /init\(\);\s*\}\)\(\);/,
-        `window.__APP_TEST__ = { state, getAssetList: () => assetList, getAssetByCode: () => assetByCode, getAssetByKey: () => assetByKey, normalizeCode, rebuildIndex, ensureMasterDataset, generateNextTempId, addAssetToMasterList, getKnownLocations, evaluateAssetStatus, getStats, processScannedCode, renderAll, renderInventoryList, persist, switchTab };\n})();`
+        `window.__APP_TEST__ = { state, getAssetList: () => assetList, getAssetByCode: () => assetByCode, getAssetByKey: () => assetByKey, normalizeCode, rebuildIndex, ensureMasterDataset, generateNextTempId, addAssetToMasterList, confirmAssetScan, getKnownLocations, evaluateAssetStatus, getStats, processScannedCode, renderAll, renderInventoryList, persist, switchTab };\n})();`
       );
     }
     try {

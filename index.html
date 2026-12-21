@@ -311,71 +311,92 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg></button></div></header><main class="main-viewport">
-      <section id="viewScan" class="tab-view active" aria-label="條碼掃描"><div class="zone-bar">
+          </svg></button></div></header>
+    <nav class="top-tab-bar" role="tablist" aria-label="主導覽">
+      <button class="nav-btn active" data-tab="scan" type="button">條碼</button>
+      <button class="nav-btn" data-tab="scanner" type="button">掃槍</button>
+      <button class="nav-btn" data-tab="visual" type="button">物件</button>
+      <button class="nav-btn" data-tab="ocr" type="button">文字</button>
+      <button class="nav-btn" data-tab="inventory" type="button">清單<span id="navIssueBadge" class="nav-badge-inline hidden">0</span></button>
+      <button class="nav-btn" data-tab="data" type="button">資料</button>
+    </nav>
+    <main class="main-viewport">
+      <section id="viewScan" class="tab-view active" data-scan-mode="scan" aria-label="條碼掃描">
+        <div class="zone-bar">
           <label class="zone-label" for="currentZoneSelect">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>目前盤點區</span></label><select id="currentZoneSelect" class="zone-select" aria-label="選擇目前盤點位置">
+            <span>盤點區</span></label><select id="currentZoneSelect" class="zone-select" aria-label="選擇目前盤點位置">
             <option value="">不指定位置（僅比對編號）</option></select>
-          <button id="addCustomZoneBtn" class="zone-add-btn" type="button" title="新增自訂位置">＋</button></div>
-        <div id="cameraStage" class="camera-stage"><video id="cameraVideo" playsinline autoplay muted></video>
+          <button id="addCustomZoneBtn" class="zone-add-btn" type="button" title="新增自訂位置">＋</button>
+          <button id="toggleActionBarBtn" class="zone-add-btn" type="button" title="收合／展開操作列" aria-expanded="true">▲</button></div>
+        <div id="topActionBar" class="top-action-bar">
+          <div class="action-group mode-cam-only">
+            <button id="topCamToggleBtn" class="act-btn act-primary" type="button">開相機</button>
+            <button id="toggleTorchBtn" class="act-btn" type="button" title="補光燈" disabled>補光</button>
+            <button id="cycleZoomBtn" class="act-btn" type="button" title="數位變焦">1x</button>
+          </div>
+          <div class="action-group mode-scan-only">
+            <button id="cycleModeBtn" class="act-btn" type="button" title="掃描框比例">1D+QR</button>
+            <button id="autoAssistBtn" class="act-btn active" type="button" title="自動辨識">自動</button>
+            <label class="act-btn" for="photoDecodeInput" title="拍照辨識條碼">拍照</label>
+            <button id="simulateScanBtn" class="act-btn" type="button" title="模擬掃描">模擬</button>
+          </div>
+          <div class="action-group mode-visual-only">
+            <button id="openVisualBtn" class="act-btn act-primary" type="button">拍攝辨識</button>
+            <label class="act-btn" for="visualPhotoInput">選相簿</label>
+          </div>
+          <div class="action-group mode-ocr-only">
+            <button id="openOcrBtn" class="act-btn act-primary" type="button">擷取文字</button>
+            <label class="act-btn" for="ocrPhotoInput">拍照OCR</label>
+          </div>
+          <div class="action-group mode-scanner-only">
+            <button id="toggleSoftKbBtn" class="act-btn" type="button" title="切換軟鍵盤">鍵盤</button>
+            <button id="manualSubmitBtn" class="act-btn act-primary" type="button">比對</button>
+          </div>
+        </div>
+        <div id="hidScannerPanel" class="hid-scanner-panel mode-scanner-only">
+          <div class="hid-input-row">
+            <input id="manualCodeInput" type="text" inputmode="none" autocapitalize="characters" autocomplete="off" spellcheck="false" lang="en" placeholder="USB／藍牙掃碼槍直接掃描（預設英數、不跳鍵盤）" aria-label="掃碼槍或手動輸入資產編號">
+          </div>
+          <div id="hidStatusHint" class="hid-status-hint">掃碼槍待機中（英數半形模式 · 如需手打請按上方「鍵盤」）</div>
+        </div>
+        <div id="cameraStage" class="camera-stage mode-cam-only"><video id="cameraVideo" playsinline autoplay muted></video>
           <canvas id="bboxCanvas" class="bbox-canvas" aria-hidden="true"></canvas>
           <div id="reticleLayer" class="reticle-layer" data-mode="auto"><div class="reticle-box" id="reticleBox">
               <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span>
               <span class="corner br"></span><div class="scan-line" id="scanLine"></div></div>
-            <div id="cameraHintPill" class="camera-hint-pill">點擊下方開啟相機，或載入資產清單開始盤點</div></div>
+            <div id="cameraHintPill" class="camera-hint-pill">點上方「開相機」啟動橫向 16:9 鏡頭</div></div>
           <div id="cameraStandby" class="camera-standby"><div class="standby-card">
-              <div class="standby-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="4"/></svg></div>
-              <p id="standbyMessage" class="standby-message">準備就緒，支援一維資產條碼與 QR Code</p><div class="standby-actions">
-                <button id="startCameraBtn" class="btn btn-primary btn-lg" type="button">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="5 3 19 12 5 21 5 3"/></svg>開啟相機掃描</button>
-                <div class="standby-sub-row standby-sub-3">
-                  <label class="btn btn-ghost-dark" for="photoDecodeInput">拍照條碼</label>
-                  <button id="standbyOcrBtn" class="btn btn-ghost-dark" type="button">掃文字</button>
-                  <button id="standbyVisualBtn" class="btn btn-ghost-dark" type="button">拍物件</button></div></div>
+              <p id="standbyMessage" class="standby-message">相機待機中（橫向 16:9 · 預設關閉省電）</p>
+              <div class="standby-actions">
+                <button id="startCameraBtn" class="btn btn-primary" type="button">開啟相機</button>
+              </div>
               <p id="engineBadge" class="engine-badge">正在初始化辨識引擎…</p></div></div>
           <div id="liveStatusChip" class="live-status-chip hidden"><span class="live-dot"></span>
-            <span id="liveEngineText">ZXing WASM</span></div><div id="cameraHud" class="camera-hud hidden">
-            <button id="toggleTorchBtn" class="hud-btn" type="button" title="補光燈" aria-label="開關補光燈" disabled>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
-            <button id="cycleZoomBtn" class="hud-btn hud-text-btn" type="button" title="數位變焦" aria-label="切換變焦">1x</button>
-            <button id="cycleModeBtn" class="hud-btn hud-text-btn" type="button" title="掃描框比例" aria-label="切換一維或QR框">1D+QR</button>
-            <button id="autoAssistBtn" class="hud-btn hud-text-btn active" type="button" title="自動辨識（無條碼時自動比對物件與文字）" aria-label="切換自動辨識">自動</button>
-            <button id="hudOcrBtn" class="hud-btn hud-text-btn" type="button" title="擷取鏡頭文字 (OCR)" aria-label="掃描文字 OCR">OCR</button>
-            <button id="hudVisualBtn" class="hud-btn hud-text-btn" type="button" title="拍攝物件去背與視覺比對" aria-label="物件掃描比對">物件</button>
-            <label class="hud-btn" for="photoDecodeInput" title="拍照高解析辨識條碼" aria-label="拍照辨識">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                <circle cx="12" cy="13" r="4"/></svg></label>
-            <button id="stopCameraBtn" class="hud-btn hud-danger" type="button" title="停止相機" aria-label="停止相機">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div>
+            <span id="liveEngineText">ZXing WASM</span></div>
+          <div id="cameraHud" class="hidden">
+            <button id="hudOcrBtn" type="button"></button>
+            <button id="hudVisualBtn" type="button"></button>
+            <button id="stopCameraBtn" type="button"></button>
+            <button id="standbyOcrBtn" type="button"></button>
+            <button id="standbyVisualBtn" type="button"></button>
+          </div>
           <input id="photoDecodeInput" type="file" accept="image/*" capture="environment" class="sr-only">
           <input id="ocrPhotoInput" type="file" accept="image/*" capture="environment" class="sr-only">
           <input id="visualPhotoInput" type="file" accept="image/*" capture="environment" class="sr-only"></div>
-        <div class="result-dock" id="resultDock" data-state="idle"><div class="manual-row">
-            <div class="manual-input-wrap">
-              <input id="manualCodeInput" type="text" inputmode="text" autocomplete="off" placeholder="輸入編號…" aria-label="手動輸入資產編號">
-              <button id="manualSubmitBtn" class="btn-inline-submit" type="button">比對</button></div>
-            <button id="openOcrBtn" class="btn-sim btn-ocr-quick" type="button" title="無條碼物件：掃描文字辨識 (OCR)">文字</button>
-            <button id="openVisualBtn" class="btn-sim btn-visual-quick" type="button" title="無條碼無文字：拍物件去背與視覺比對">物件</button>
-            <button id="simulateScanBtn" class="btn-sim" type="button" title="模擬掃描測試（無相機時也能體驗）">模擬</button></div>
+        <div class="result-dock" id="resultDock" data-state="idle">
           <div id="resultCard" class="result-card" role="status" aria-live="polite">
             <div id="resultEmpty" class="result-empty"><span class="result-empty-title">等待掃描資產條碼</span>
-              <span class="result-empty-sub">掃到條碼會即時比對；無條碼物件可按「掃文字」辨識銘牌</span></div>
+              <span class="result-empty-sub">支援 USB 條碼槍自動切頁、相機條碼、物件與文字辨識</span></div>
             <div id="resultContent" class="result-content hidden"><div class="result-header">
                 <span id="resultBadge" class="status-badge">✓ 盤點成功</span>
                 <span id="resultCode" class="result-code mono"></span>
                 <span id="resultFormat" class="result-format"></span></div>
               <div id="resultName" class="result-name"></div><div id="resultMeta" class="result-meta"></div>
               <div class="result-actions">
-                <button id="addUnknownToListBtn" class="btn btn-sm btn-primary hidden" type="button">＋ 新增至資產清單</button>
+                <button id="addUnknownToListBtn" class="btn btn-sm btn-primary hidden" type="button">＋ 建立資產</button>
+                <button id="confirmJustCreatedScanBtn" class="btn btn-sm btn-primary hidden" type="button">✓ 確認盤點</button>
                 <button id="editLastScanBtn" class="btn btn-sm btn-secondary" type="button">備註 / 異常</button>
                 <button id="confirmRelocateBtn" class="btn btn-sm btn-warning hidden" type="button">改為目前盤點區</button>
                 <button id="viewInListBtn" class="btn btn-sm btn-ghost" type="button">詳情</button></div></div></div>
@@ -454,20 +475,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
           <div class="panel-card panel-subtle"><div class="panel-actions-row">
               <button id="clearScansBtn" class="btn btn-danger-outline" type="button" disabled>僅清除盤點紀錄</button>
               <button id="resetAllBtn" class="btn btn-danger-outline" type="button" disabled>清空清單與全部資料</button></div>
-          </div></div></section></main><nav class="bottom-nav" aria-label="主導覽">
-      <button class="nav-btn active" data-tab="scan" type="button">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
-          <line x1="7" y1="12" x2="17" y2="12"/></svg><span>掃描</span></button>
-      <button class="nav-btn" data-tab="inventory" type="button"><span class="nav-icon-wrap">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
-          </svg><span id="navIssueBadge" class="nav-badge hidden">0</span></span><span>盤點清單</span></button>
-      <button class="nav-btn" data-tab="data" type="button">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>資料與匯出</span></button></nav></div>
+          </div></div></section></main></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="detailSheetBackdrop" class="sheet-backdrop hidden" aria-hidden="true">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -505,7 +513,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
       <div class="sheet-handle"></div><div class="sheet-header"><div><span class="status-badge ok">新增建檔</span>
           <h3 id="addAssetTitle" class="sheet-title">新增至資產清單</h3></div>
         <button id="closeAddAssetBtn" class="icon-btn" type="button" aria-label="關閉">✕</button></div>
-      <div class="sheet-body"><p class="panel-desc">儲存後會立即加入資產主清單並標記為「已盤到」，重掃同條碼即可直接比對成功。</p><div class="form-group">
+      <div class="sheet-body"><p class="panel-desc">「建立資產」僅寫入主清單（狀態為未盤到）；建立後若確認現場已盤點，再按旁邊「確認盤點」。</p><div class="form-group">
           <label for="addAssetId">資產編號（留空將自動產生臨時編號）</label>
           <input id="addAssetId" type="text" class="mono" placeholder="例：15120015862（留空自動產生 TMP-001）">
           <p id="addAssetIdHint" class="field-hint"></p></div><div class="form-group">
@@ -521,7 +529,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
           <label for="addAssetNote">現場備註</label><textarea id="addAssetNote" rows="2" placeholder="其他補充說明…"></textarea>
         </div></div><div class="sheet-footer">
         <button id="cancelAddAssetBtn" class="btn btn-secondary" type="button">取消</button>
-        <button id="confirmAddAssetBtn" class="btn btn-primary" type="button">新增並標記已盤到</button></div></div></div>
+        <button id="confirmAddAssetBtn" class="btn btn-secondary" type="button">建立資產</button>
+        <button id="confirmAddAndScanBtn" class="btn btn-primary" type="button" disabled>確認盤點</button></div></div></div>
   <div id="ocrSheetBackdrop" class="sheet-backdrop hidden" aria-hidden="true">
     <div class="bottom-sheet bottom-sheet-tall" role="dialog" aria-modal="true" aria-labelledby="ocrTitle">
       <div class="sheet-handle"></div><div class="sheet-header"><div><span class="status-badge info">無條碼辨識</span>
@@ -1583,9 +1592,12 @@ window.AssetVisualEngine = (() => {
     while (assetByCode.has(normalizeCode(candidate))) { candidateNum++;
       candidate = `TMP-${String(candidateNum).padStart(3, '0')}`; }
     return candidate; }
+  function toHalfWidthAscii(raw) {
+    return String(raw ?? '').replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+  }
   function addAssetToMasterList({ rawId, name, identText = '', location = '', category = '', note = '',
-    sourceUnknownKey = null, formatLabel = '現場新增', skipCloudSync = false
-  }) { ensureMasterDataset(); const trimmedId = String(rawId || '').trim(); const isTempId = !trimmedId;
+    sourceUnknownKey = null, formatLabel = '現場新增', skipCloudSync = false, markScanned = true
+  }) { ensureMasterDataset(); const trimmedId = toHalfWidthAscii(rawId || '').trim(); const isTempId = !trimmedId;
     const finalId = isTempId ? generateNextTempId() : trimmedId; const norm = normalizeCode(finalId);
     if (assetByCode.has(norm)) {
       showToast(`資產編號「${finalId}」已存在於清單中`, 3000);
@@ -1611,16 +1623,49 @@ window.AssetVisualEngine = (() => {
       if (!bucket) { bucket = []; assetsByCode.set(norm, bucket); }
       bucket.push(newAsset); }
     const nowText = window.AssetExcelIO.formatDateTime(new Date());
-    const actualLoc = String(cleanLocation || state.currentZone || '').trim(); state.scans[newAsset.key] = {
-      scannedAt: nowText, formatLabel, actualLocation: actualLoc, condition: '正常', note: String(note || '').trim(),
-      isNewlyAdded: true, isTempId }; if (!statsDirty && statsCache) { statsCache.total++; statsCache.scanned++;
-      if (removedUnknown) { statsCache.unknownCount--; statsCache.totalIssues--; }
-    } else { invalidateStats(); }
-    window.AssetScannerEngine.resetCooldown(); window.AssetAudio.feedback('ok', state.settings);
-    flashReticle('ok'); lastScanContext = { kind: 'ok', key: newAsset.key, code: newAsset.id, formatLabel,
-      isUnknown: false, duplicate: false, justAdded: true }; persist(); renderAll();
-    if (!skipCloudSync) queueCloudSync(newAsset.key);
+    const actualLoc = String(cleanLocation || state.currentZone || '').trim();
+    if (markScanned) {
+      state.scans[newAsset.key] = {
+        scannedAt: nowText, formatLabel, actualLocation: actualLoc, condition: '正常', note: String(note || '').trim(),
+        isNewlyAdded: true, isTempId };
+      if (!statsDirty && statsCache) { statsCache.total++; statsCache.scanned++;
+        if (removedUnknown) { statsCache.unknownCount--; statsCache.totalIssues--; }
+      } else { invalidateStats(); }
+    } else {
+      if (!statsDirty && statsCache) { statsCache.total++; statsCache.missing++;
+        if (removedUnknown) { statsCache.unknownCount--; statsCache.totalIssues--; }
+      } else { invalidateStats(); }
+    }
+    window.AssetScannerEngine.resetCooldown(); window.AssetAudio.feedback(markScanned ? 'ok' : 'info', state.settings);
+    flashReticle(markScanned ? 'ok' : 'info');
+    lastScanContext = { kind: markScanned ? 'ok' : 'info', key: newAsset.key, code: newAsset.id, formatLabel,
+      isUnknown: false, duplicate: false, justAdded: markScanned, justCreated: !markScanned };
+    persist(); renderAll();
+    if (!skipCloudSync && markScanned) queueCloudSync(newAsset.key);
     return newAsset; }
+  function confirmAssetScan(assetKey, { formatLabel = '現場確認盤點', note = '' } = {}) {
+    const asset = assetByKey.get(assetKey);
+    if (!asset) return false;
+    if (state.scans[asset.key]) return true;
+    const nowText = window.AssetExcelIO.formatDateTime(new Date());
+    const actualLoc = String(state.currentZone || asset.location || '').trim();
+    const expectedLoc = (asset.location || '').trim();
+    const isMismatch = Boolean(actualLoc && expectedLoc && actualLoc !== expectedLoc);
+    state.scans[asset.key] = {
+      scannedAt: nowText, formatLabel, actualLocation: actualLoc,
+      condition: isMismatch ? '位置異動' : '正常', note: String(note || '').trim(),
+      isNewlyAdded: true
+    };
+    if (!statsDirty && statsCache) {
+      statsCache.scanned++; statsCache.missing--;
+      if (isMismatch) { statsCache.mismatch++; statsCache.issueCount++; statsCache.totalIssues++; }
+    } else { invalidateStats(); }
+    window.AssetAudio.feedback(isMismatch ? 'warn' : 'ok', state.settings);
+    flashReticle(isMismatch ? 'warn' : 'ok');
+    lastScanContext = { kind: isMismatch ? 'warn' : 'ok', key: asset.key, code: asset.id, formatLabel,
+      isUnknown: false, duplicate: false, justAdded: true, justCreated: false };
+    persist(); renderAll(); queueCloudSync(asset.key);
+    return true; }
   function buildCloudPayloadForAsset(assetKey) { const asset = assetByKey.get(assetKey); if (!asset) return null;
     const st = evaluateAssetStatus(asset); const scan = st.scan;
     const photo = window.AssetPhotoStore.get(assetKey); const statusText = !scan
@@ -1767,8 +1812,10 @@ window.AssetVisualEngine = (() => {
     emptyEl.classList.add('hidden'); contentEl.classList.remove('hidden'); const badge = $('#resultBadge');
     const codeEl = $('#resultCode'); const fmtEl = $('#resultFormat'); const nameEl = $('#resultName');
     const metaEl = $('#resultMeta'); const addBtn = $('#addUnknownToListBtn');
-    const relocateBtn = $('#confirmRelocateBtn'); addBtn.classList.add('hidden');
-    relocateBtn.classList.add('hidden'); if (lastScanContext.isUnknown) {
+    const relocateBtn = $('#confirmRelocateBtn'); const confirmScanBtn = $('#confirmJustCreatedScanBtn');
+    addBtn.classList.add('hidden'); relocateBtn.classList.add('hidden');
+    if (confirmScanBtn) confirmScanBtn.classList.toggle('hidden', !(lastScanContext.justCreated && !state.scans[lastScanContext.key]));
+    if (lastScanContext.isUnknown) {
       const u = state.unknownScans[lastScanContext.key]; if (!u) { lastScanContext = null; renderResultDock();
         return; }
       dock.dataset.state = 'err'; badge.className = 'status-badge err';
@@ -1936,7 +1983,8 @@ window.AssetVisualEngine = (() => {
         ? `上次同步：${cloud.lastSyncedAt}${pendingCount ? `（待寫回 ${pendingCount} 筆）` : ''}`
         : (isConfigured ? '已填網址，請按上方載入測試' : '尚未連線')); }
   function renderAll() { renderTopBar(); if (zonesDirty) { renderZoneSelectors(); zonesDirty = false; }
-    if (activeTab === 'scan') renderResultDock(); else if (activeTab === 'inventory') renderInventoryList();
+    if (activeTab === 'scan' || activeTab === 'scanner' || activeTab === 'visual' || activeTab === 'ocr') renderResultDock();
+    else if (activeTab === 'inventory') renderInventoryList();
     else if (activeTab === 'data') renderDataTab(); }
   function escapeHtml(str) {
     return String(str ?? '')
@@ -1947,7 +1995,11 @@ window.AssetVisualEngine = (() => {
       .replaceAll("'", '&#39;'); }
   function switchTab(tabName) { activeTab = tabName; $$('.tab-view').forEach(v => v.classList.remove('active'));
     $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-    if (tabName === 'scan') $('#viewScan').classList.add('active'); else if (tabName === 'inventory') {
+    if (tabName === 'scan' || tabName === 'scanner' || tabName === 'visual' || tabName === 'ocr') {
+      const vs = $('#viewScan'); vs.classList.add('active'); vs.dataset.scanMode = tabName;
+      renderResultDock();
+      if (tabName === 'scanner') { const inp = $('#manualCodeInput'); if (inp) { inp.inputMode = 'none'; inp.focus(); } }
+    } else if (tabName === 'inventory') {
       $('#viewInventory').classList.add('active'); renderInventoryList(); } else if (tabName === 'data') {
       $('#viewData').classList.add('active'); renderDataTab(); } }
   function openDetailSheet(key, isUnknown) { editingTarget = { key, isUnknown };
@@ -2206,7 +2258,9 @@ window.AssetVisualEngine = (() => {
         : '對準資產條碼或 QR Code，保持約 10–20 公分距離'; } else {
       $('#cameraHintPill').textContent = '點擊開啟相機掃描，或直接手動輸入資產編號'; }
     const ab = $('#autoAssistBtn');
-    if (ab) { const on = state.settings.autoAssist !== false; ab.classList.toggle('active', on); } }
+    if (ab) { const on = state.settings.autoAssist !== false; ab.classList.toggle('active', on); }
+    const tb = $('#topCamToggleBtn');
+    if (tb) { tb.textContent = isRunning ? '關相機' : '開相機'; tb.classList.toggle('act-danger', isRunning); tb.classList.toggle('act-primary', !isRunning); } }
   let autoAssistTimer = null, autoAssistBusy = false, lastBarcodeDetectAt = 0, lastAutoAssistHitAt = 0;
   function stopAutoAssistLoop() { if (autoAssistTimer) { clearInterval(autoAssistTimer); autoAssistTimer = null; } autoAssistBusy = false; }
   async function runAutoAssistOnce() {
@@ -2441,9 +2495,57 @@ window.AssetVisualEngine = (() => {
       const note = $('#addAssetNote').value.trim(); if (!name && !identText) {
         showToast('請至少填寫「資產名稱／描述」或「辨識文字」', 2600); $('#addAssetName').focus(); return; }
       const added = addAssetToMasterList({ rawId, name: name || identText, identText, location, category, note,
-        sourceUnknownKey: pendingAddUnknownKey, formatLabel: pendingAddUnknownKey ? '掃碼新增建檔' : '手動新增建檔' });
-      if (added) { closeAddAssetSheet();
-        showToast(`已新增「${added.id}」至清單並標記已盤到，重掃即可直接比對成功！`, 3200); } });
+        sourceUnknownKey: pendingAddUnknownKey, formatLabel: pendingAddUnknownKey ? '掃碼新增建檔' : '手動新增建檔', markScanned: false });
+      if (added) {
+        const scanBtn = $('#confirmAddAndScanBtn');
+        if (scanBtn) { scanBtn.disabled = false; scanBtn.dataset.assetKey = added.key; scanBtn.dataset.note = note; }
+        showToast(`已建立資產「${added.id}」（未盤到），確認盤點請按旁邊「確認盤點」`, 3200); } });
+    $('#confirmAddAndScanBtn')?.addEventListener('click', () => {
+      const scanBtn = $('#confirmAddAndScanBtn');
+      const key = scanBtn?.dataset?.assetKey;
+      if (key && confirmAssetScan(key, { note: scanBtn.dataset.note || '' })) {
+        scanBtn.disabled = true; delete scanBtn.dataset.assetKey; closeAddAssetSheet();
+        showToast('已完成確認盤點！', 2200); } });
+    $('#confirmJustCreatedScanBtn')?.addEventListener('click', () => {
+      if (lastScanContext?.key && confirmAssetScan(lastScanContext.key)) {
+        showToast('已完成確認盤點！', 2200); } });
+    $('#toggleActionBarBtn')?.addEventListener('click', () => {
+      const bar = $('#topActionBar'); const btn = $('#toggleActionBarBtn');
+      if (!bar || !btn) return;
+      const collapsed = bar.classList.toggle('collapsed');
+      btn.textContent = collapsed ? '▼' : '▲'; btn.setAttribute('aria-expanded', String(!collapsed)); });
+    $('#topCamToggleBtn')?.addEventListener('click', () => {
+      if (window.AssetScannerEngine.getStatus().running) stopCamera(); else startCamera(); });
+    $('#toggleSoftKbBtn')?.addEventListener('click', () => {
+      const inp = $('#manualCodeInput'); const btn = $('#toggleSoftKbBtn');
+      if (!inp) return;
+      const next = inp.inputMode === 'none' ? 'text' : 'none';
+      inp.inputMode = next;
+      if (btn) btn.classList.toggle('active', next === 'text');
+      if (next === 'text') { inp.focus(); showToast('已開啟軟鍵盤手動輸入', 1400); }
+      else { inp.blur(); setTimeout(() => inp.focus(), 50); showToast('已切回掃碼槍模式（不彈鍵盤）', 1400); } });
+    let hidBuf = '', hidLastTs = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      const isOtherInput = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') && e.target.id !== 'manualCodeInput';
+      if (isOtherInput) return;
+      const now = Date.now();
+      if (now - hidLastTs > 90) hidBuf = '';
+      hidLastTs = now;
+      if (e.key === 'Enter') {
+        const candidate = toHalfWidthAscii(hidBuf).trim();
+        hidBuf = '';
+        if (candidate.length >= 3) {
+          e.preventDefault();
+          if (activeTab !== 'scanner') switchTab('scanner');
+          const inp = $('#manualCodeInput'); if (inp) inp.value = '';
+          processScannedCode(candidate, 'USB掃碼槍');
+        }
+      } else if (e.key && e.key.length === 1) {
+        hidBuf += e.key;
+      }
+    });
     $('#closeOcrBtn').addEventListener('click', closeOcrSheet);
     $('#ocrSheetBackdrop').addEventListener('click', (e) => {
       if (e.target === $('#ocrSheetBackdrop')) closeOcrSheet(); });
@@ -2574,6 +2676,29 @@ body.jp-eda-dark textarea { background: #0D1117 !important; color: #E6EDF3 !impo
 #jp-pda-hud .jp-btn.active { background: #238636; border-color: #2EA043; color: #fff; }
 #jp-pda-hud .jp-btn.warn { background: #9E6A03; border-color: #D29922; color: #fff; }
 #jp-pda-hud .jp-tag { margin-left: auto; color: #8B949E; font-size: 10px; white-space: nowrap; }
+.top-tab-bar { flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--surface); border-bottom: 1px solid var(--border); z-index: 20; }
+.top-tab-bar .nav-btn { height: 40px; border: none; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; border-bottom: 2px solid transparent; padding: 0 2px; }
+.top-tab-bar .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-soft); }
+.nav-badge-inline { font-size: 10px; padding: 1px 4px; border-radius: 999px; background: var(--err); color: #fff; font-weight: 700; }
+.top-action-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); align-items: center; }
+.top-action-bar.collapsed { display: none; }
+.action-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.act-btn { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; user-select: none; }
+.act-btn.act-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.act-btn.act-danger { background: var(--err); color: #fff; border-color: var(--err); }
+.act-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+#viewScan[data-scan-mode="scanner"] .mode-cam-only,
+#viewScan:not([data-scan-mode="scan"]) .mode-scan-only,
+#viewScan:not([data-scan-mode="visual"]) .mode-visual-only,
+#viewScan:not([data-scan-mode="ocr"]) .mode-ocr-only,
+#viewScan:not([data-scan-mode="scanner"]) .mode-scanner-only { display: none !important; }
+#viewScan .camera-stage { flex: 0 0 auto !important; width: 100%; aspect-ratio: 16 / 9; max-height: 44vh; min-height: 160px; position: relative; overflow: hidden; background: #0B0E13; }
+#viewScan .camera-stage video { width: 100%; height: 100%; object-fit: cover; }
+.hid-scanner-panel { flex: 0 0 auto; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.hid-input-row input { width: 100%; height: 42px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--primary); background: var(--surface-subtle); color: var(--text); font-size: 16px; font-family: ui-monospace, monospace; }
+.hid-status-hint { font-size: 12px; color: var(--text-secondary); }
+#viewScan .result-dock { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 </style>
 <script id="jp-pda-script">
 (function () { if (window.__jpPdaInit) return; window.__jpPdaInit = true; document.title = 'JP ' + document.title;
