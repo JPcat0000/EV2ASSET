@@ -385,9 +385,13 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
           <input id="ocrPhotoInput" type="file" accept="image/*" class="sr-only">
           <input id="visualPhotoInput" type="file" accept="image/*" class="sr-only"></div>
         <div class="result-dock" id="resultDock" data-state="idle">
+          <div id="resultFeedBar" class="result-feed-bar hidden">
+            <span id="resultFeedCount" class="result-feed-count">本次掃描 0 筆</span>
+            <button id="clearFeedBtn" class="btn btn-sm btn-ghost" type="button">清除卡片</button>
+          </div>
           <div id="resultCard" class="result-card" role="status" aria-live="polite">
             <div id="resultEmpty" class="result-empty"><span class="result-empty-title">等待掃描資產條碼</span>
-              <span class="result-empty-sub">支援 USB 條碼槍自動切頁、相機條碼、物件與文字辨識</span></div>
+              <span class="result-empty-sub">支援連續掃描（最新卡片置頂）、USB 條碼槍、物件與文字辨識</span></div>
             <div id="resultContent" class="result-content hidden">
               <div class="result-actions">
                 <button id="addUnknownToListBtn" class="btn btn-sm btn-primary hidden" type="button">＋ 建立資產</button>
@@ -400,6 +404,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
                 <span id="resultCode" class="result-code mono"></span>
                 <span id="resultFormat" class="result-format"></span></div>
               <div id="resultName" class="result-name"></div><div id="resultMeta" class="result-meta"></div></div></div>
+          <div id="resultFeedList" class="result-feed-list" role="status" aria-live="polite"></div>
         </div></section><section id="viewInventory" class="tab-view" aria-label="盤點清單">
         <div class="inventory-sticky-head"><div class="filter-tabs" role="tablist" aria-label="盤點狀態篩選">
             <button class="filter-chip active" data-filter="all" type="button">全部 <span id="cntAll">0</span></button>
@@ -1519,6 +1524,7 @@ window.AssetVisualEngine = (() => {
   let zonesDirty = true; let persistTimer = null; let activeTab = 'scan'; let invFilter = 'all';
   let invRenderLimit = 80;
   let lastScanContext = null; // { kind: 'ok'|'warn'|'err'|'info', key, code, isUnknown, asset, scan }
+  let scanFeed = []; let lastSyncedCtx = null;
   let editingTarget = null;   // { key, isUnknown }
   let reticleModeIndex = 0; const RETICLE_MODES = [
     { key: 'auto', label: '1D+QR' }, { key: '1d', label: '1D長條' }, { key: 'qr', label: 'QR方框' } ];
@@ -1804,44 +1810,79 @@ window.AssetVisualEngine = (() => {
     const catDl = $('#knownCategoriesList'); if (catDl) { catDl.innerHTML = '';
       for (const cat of getKnownCategories()) { const opt = document.createElement('option'); opt.value = cat;
         catDl.appendChild(opt); } } }
-  function renderResultDock() { const dock = $('#resultDock'); const emptyEl = $('#resultEmpty');
-    const contentEl = $('#resultContent'); if (!lastScanContext) { dock.dataset.state = 'idle';
-      emptyEl.classList.remove('hidden'); contentEl.classList.add('hidden'); return; }
-    emptyEl.classList.add('hidden'); contentEl.classList.remove('hidden'); const badge = $('#resultBadge');
-    const codeEl = $('#resultCode'); const fmtEl = $('#resultFormat'); const nameEl = $('#resultName');
-    const metaEl = $('#resultMeta'); const addBtn = $('#addUnknownToListBtn');
-    const relocateBtn = $('#confirmRelocateBtn'); const confirmScanBtn = $('#confirmJustCreatedScanBtn');
-    addBtn.classList.add('hidden'); relocateBtn.classList.add('hidden');
-    if (confirmScanBtn) confirmScanBtn.classList.toggle('hidden', !(lastScanContext.justCreated && !state.scans[lastScanContext.key]));
-    if (lastScanContext.isUnknown) {
-      const u = state.unknownScans[lastScanContext.key]; if (!u) { lastScanContext = null; renderResultDock();
-        return; }
-      dock.dataset.state = 'err'; badge.className = 'status-badge err';
-      badge.textContent = lastScanContext.duplicate ? '？ 未建檔（重複）' : '？ 未建檔資產'; codeEl.textContent = u.id;
-      fmtEl.textContent = u.formatLabel || ''; nameEl.textContent = state.dataset
-        ? '清單中查無此編號，可點下方直接新增至資產清單'
-        : '尚未載入清單，可直接新增建檔或暫存未建檔清單';
-      metaEl.textContent = `實盤位置：${u.actualLocation || '未指定'} · ${u.scannedAt}`;
-      addBtn.classList.remove('hidden'); } else { const asset = assetByKey.get(lastScanContext.key);
-      const scan = asset ? state.scans[asset.key] : null; if (!asset || !scan) { lastScanContext = null;
-        renderResultDock(); return; }
-      const st = evaluateAssetStatus(asset); const dockState = st.locationMismatch
-        ? 'warn'
-        : (lastScanContext.duplicate ? 'info' : 'ok'); dock.dataset.state = dockState;
-      badge.className = `status-badge ${dockState}`;
-      if (st.locationMismatch) { badge.textContent = lastScanContext.duplicate ? '⚠ 位置差異（重複）' : '⚠ 位置差異';
-      } else if (lastScanContext.justAdded) { badge.textContent = '✓ 已新增並盤點';
-      } else if (lastScanContext.duplicate) { badge.textContent = '✓ 已比對（已盤過）'; } else {
-        badge.textContent = '✓ 盤點成功'; }
-      codeEl.textContent = asset.id; fmtEl.textContent = scan.formatLabel || ''; nameEl.textContent = asset.name;
-      if (st.locationMismatch) {
-        metaEl.textContent = `登記：${asset.location || '未填'} → 實盤：${scan.actualLocation}`;
-        if (state.currentZone && scan.actualLocation !== state.currentZone) {
-          relocateBtn.classList.remove('hidden'); }
-      } else { const locTxt = scan.actualLocation || asset.location || '未填位置';
-        const identTxt = asset.identText ? ` · 辨識：${asset.identText}` : '';
-        const noteTxt = scan.note ? ` · 備註：${scan.note}` : '';
-        metaEl.textContent = `位置：${locTxt} · ${scan.scannedAt}${identTxt}${noteTxt}`; } } }
+  function renderResultDock() {
+    if (lastScanContext && lastScanContext !== lastSyncedCtx) {
+      lastSyncedCtx = lastScanContext;
+      scanFeed = [lastScanContext, ...scanFeed.filter(x => x.key !== lastScanContext.key)].slice(0, 100);
+    }
+    const dock = $('#resultDock'); const cardEl = $('#resultCard');
+    const emptyEl = $('#resultEmpty'); const contentEl = $('#resultContent');
+    const feedBar = $('#resultFeedBar'); const feedCount = $('#resultFeedCount'); const feedList = $('#resultFeedList');
+    if (!scanFeed.length) {
+      dock.dataset.state = 'idle';
+      if (cardEl) cardEl.classList.remove('hidden');
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (contentEl) contentEl.classList.add('hidden');
+      if (feedBar) feedBar.classList.add('hidden');
+      if (feedList) feedList.innerHTML = '';
+      return;
+    }
+    if (cardEl) cardEl.classList.add('hidden');
+    if (feedBar) feedBar.classList.remove('hidden');
+    if (feedCount) feedCount.textContent = `本次掃描 ${scanFeed.length} 筆`;
+    if (!feedList) return;
+    const html = [];
+    for (const ctx of scanFeed) {
+      let kind = 'info', badgeTxt = '', codeTxt = ctx.code || '', fmtTxt = ctx.formatLabel || '', nameTxt = '', metaTxt = '';
+      let btns = '';
+      const kAttr = escapeHtml(ctx.key);
+      if (ctx.isUnknown && state.unknownScans[ctx.key]) {
+        const u = state.unknownScans[ctx.key];
+        kind = 'err';
+        badgeTxt = ctx.duplicate ? '？ 未建檔（重複）' : '？ 未建檔資產';
+        codeTxt = u.id; fmtTxt = u.formatLabel || '';
+        nameTxt = state.dataset ? '清單中查無此編號，可點上方「建立資產」' : '尚未載入清單，可直接建立資產';
+        metaTxt = `實盤位置：${u.actualLocation || '未指定'} · ${u.scannedAt}`;
+        btns = `<button class="btn btn-sm btn-primary" data-feed-act="add" data-key="${kAttr}" type="button">＋ 建立資產</button>`
+             + `<button class="btn btn-sm btn-secondary" data-feed-act="edit-unk" data-key="${kAttr}" type="button">備註 / 異常</button>`;
+      } else {
+        const asset = assetByKey.get(ctx.key);
+        if (!asset) continue;
+        const scan = state.scans[asset.key];
+        codeTxt = asset.id; nameTxt = asset.name;
+        if (!scan) {
+          kind = 'info'; badgeTxt = '已建立（未盤到）';
+          metaTxt = `登記位置：${asset.location || '未填位置'}`;
+          btns = `<button class="btn btn-sm btn-primary" data-feed-act="confirm-scan" data-key="${kAttr}" type="button">✓ 確認盤點</button>`
+               + `<button class="btn btn-sm btn-secondary" data-feed-act="edit" data-key="${kAttr}" type="button">備註 / 異常</button>`;
+        } else {
+          const st = evaluateAssetStatus(asset);
+          kind = st.locationMismatch ? 'warn' : (ctx.duplicate ? 'info' : 'ok');
+          badgeTxt = st.locationMismatch
+            ? (ctx.duplicate ? '⚠ 位置差異（重複）' : '⚠ 位置差異')
+            : (ctx.justAdded ? '✓ 已確認盤點' : (ctx.duplicate ? '✓ 已比對（已盤過）' : '✓ 盤點成功'));
+          fmtTxt = scan.formatLabel || '';
+          metaTxt = st.locationMismatch
+            ? `登記：${asset.location || '未填'} → 實盤：${scan.actualLocation}`
+            : `位置：${scan.actualLocation || asset.location || '未填位置'} · ${scan.scannedAt}${scan.note ? ` · 備註：${scan.note}` : ''}`;
+          btns = `<button class="btn btn-sm btn-secondary" data-feed-act="edit" data-key="${kAttr}" type="button">備註 / 異常</button>`
+               + (st.locationMismatch && state.currentZone && scan.actualLocation !== state.currentZone
+                  ? `<button class="btn btn-sm btn-warning" data-feed-act="relocate" data-key="${kAttr}" type="button">改為目前盤點區</button>` : '')
+               + `<button class="btn btn-sm btn-ghost" data-feed-act="detail" data-key="${kAttr}" type="button">詳情</button>`;
+        }
+      }
+      html.push(
+        `<div class="feed-card" data-kind="${kind}">`
+        + `<div class="result-actions">${btns}</div>`
+        + `<div class="result-header"><span class="status-badge ${kind}">${escapeHtml(badgeTxt)}</span>`
+        + `<span class="result-code mono">${escapeHtml(codeTxt)}</span>`
+        + `<span class="result-format">${escapeHtml(fmtTxt)}</span></div>`
+        + `<div class="result-name">${escapeHtml(nameTxt)}</div>`
+        + `<div class="result-meta">${escapeHtml(metaTxt)}</div></div>`
+      );
+    }
+    feedList.innerHTML = html.join('');
+  }
   function renderInventoryList() { const stats = getStats();
     $('#cntAll').textContent = stats.total + stats.unknownCount; $('#cntScanned').textContent = stats.scanned;
     $('#cntIssues').textContent = stats.totalIssues; $('#cntMissing').textContent = stats.missing;
@@ -2516,6 +2557,32 @@ window.AssetVisualEngine = (() => {
       const btn = $('#toggleHeaderBtn');
       const collapsed = document.body.classList.toggle('header-collapsed');
       if (btn) { btn.textContent = collapsed ? '▼' : '▲'; btn.setAttribute('aria-expanded', String(!collapsed)); } });
+    $('#clearFeedBtn')?.addEventListener('click', () => {
+      scanFeed = []; lastScanContext = null; lastSyncedCtx = null; renderResultDock();
+      showToast('已清除結果區卡片（盤點紀錄保留）', 1600); });
+    $('#resultFeedList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-feed-act]');
+      if (!btn) return;
+      const act = btn.dataset.feedAct; const key = btn.dataset.key;
+      if (!key) return;
+      if (act === 'add') {
+        const u = state.unknownScans[key];
+        openAddAssetSheet({ code: u?.id || key, location: u?.actualLocation || state.currentZone || '', note: u?.note || '', sourceUnknownKey: key });
+      } else if (act === 'confirm-scan') {
+        if (confirmAssetScan(key)) showToast('已完成確認盤點！', 2000);
+      } else if (act === 'edit-unk') {
+        openDetailSheet(key, true);
+      } else if (act === 'edit' || act === 'detail') {
+        openDetailSheet(key, false);
+      } else if (act === 'relocate') {
+        const scan = state.scans[key];
+        if (scan && state.currentZone) {
+          scan.actualLocation = state.currentZone;
+          invalidateStats(); persist(); renderAll(); queueCloudSync(key);
+          showToast(`已更新實盤位置為「${state.currentZone}」`, 1800);
+        }
+      }
+    });
     $('#topCamToggleBtn')?.addEventListener('click', () => {
       if (window.AssetScannerEngine.getStatus().running) stopCamera(); else startCamera(); });
     $('#toggleSoftKbBtn')?.addEventListener('click', () => {
@@ -2715,6 +2782,14 @@ body.jp-eda-dark .result-dock[data-state="info"] .result-card { background: #152
 body.jp-eda-dark .result-code, body.jp-eda-dark .result-name { color: #F0F6FC !important; }
 body.jp-eda-dark .result-meta, body.jp-eda-dark .result-format, body.jp-eda-dark .result-empty-sub { color: #B1BAC4 !important; }
 body.jp-eda-dark .result-card .btn-ghost { color: #E6EDF3 !important; border: 1px solid #3D495C; }
+.result-feed-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 6px; }
+.result-feed-count { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.result-feed-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.feed-card { border-radius: 12px; border: 1px solid var(--border); padding: 10px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
+body.jp-eda-dark .feed-card[data-kind="ok"] { background: #132A1C; border-color: #2EA043; }
+body.jp-eda-dark .feed-card[data-kind="warn"] { background: #2E2311; border-color: #D29922; }
+body.jp-eda-dark .feed-card[data-kind="err"] { background: #311718; border-color: #F85149; }
+body.jp-eda-dark .feed-card[data-kind="info"] { background: #15253A; border-color: #2F81F7; }
 </style>
 <script id="jp-pda-script">
 (function () { if (window.__jpPdaInit) return; window.__jpPdaInit = true; document.title = 'JP ' + document.title;
