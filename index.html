@@ -390,17 +390,18 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
           <div id="resultCard" class="result-card" role="status" aria-live="polite">
             <div id="resultEmpty" class="result-empty"><span class="result-empty-title">等待掃描資產條碼</span>
               <span class="result-empty-sub">支援 USB 條碼槍自動切頁、相機條碼、物件與文字辨識</span></div>
-            <div id="resultContent" class="result-content hidden"><div class="result-header">
-                <span id="resultBadge" class="status-badge">✓ 盤點成功</span>
-                <span id="resultCode" class="result-code mono"></span>
-                <span id="resultFormat" class="result-format"></span></div>
-              <div id="resultName" class="result-name"></div><div id="resultMeta" class="result-meta"></div>
+            <div id="resultContent" class="result-content hidden">
               <div class="result-actions">
                 <button id="addUnknownToListBtn" class="btn btn-sm btn-primary hidden" type="button">＋ 建立資產</button>
                 <button id="confirmJustCreatedScanBtn" class="btn btn-sm btn-primary hidden" type="button">✓ 確認盤點</button>
                 <button id="editLastScanBtn" class="btn btn-sm btn-secondary" type="button">備註 / 異常</button>
                 <button id="confirmRelocateBtn" class="btn btn-sm btn-warning hidden" type="button">改為目前盤點區</button>
-                <button id="viewInListBtn" class="btn btn-sm btn-ghost" type="button">詳情</button></div></div></div>
+                <button id="viewInListBtn" class="btn btn-sm btn-ghost" type="button">詳情</button></div>
+              <div class="result-header">
+                <span id="resultBadge" class="status-badge">✓ 盤點成功</span>
+                <span id="resultCode" class="result-code mono"></span>
+                <span id="resultFormat" class="result-format"></span></div>
+              <div id="resultName" class="result-name"></div><div id="resultMeta" class="result-meta"></div></div></div>
         </div></section><section id="viewInventory" class="tab-view" aria-label="盤點清單">
         <div class="inventory-sticky-head"><div class="filter-tabs" role="tablist" aria-label="盤點狀態篩選">
             <button class="filter-chip active" data-filter="all" type="button">全部 <span id="cntAll">0</span></button>
@@ -2705,7 +2706,19 @@ body.header-collapsed .top-bar, body.header-collapsed #jp-pda-hud { display: non
 .hid-scanner-panel { flex: 0 0 auto; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
 .hid-input-row input { width: 100%; height: 42px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--primary); background: var(--surface-subtle); color: var(--text); font-size: 16px; font-family: ui-monospace, monospace; }
 .hid-status-hint { font-size: 12px; color: var(--text-secondary); }
-#viewScan .result-dock { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#viewScan .result-dock { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; height: auto !important; }
+#viewScan .result-card { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; justify-content: flex-start !important; gap: 8px; padding: 12px; }
+#viewScan .result-content { display: flex; flex-direction: column; justify-content: flex-start !important; align-items: stretch; gap: 8px; height: auto !important; }
+#viewScan .result-actions { margin-top: 0 !important; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#viewScan .result-empty { justify-content: flex-start !important; align-items: flex-start !important; text-align: left !important; padding: 4px 0; }
+body.jp-eda-dark .result-dock[data-state="idle"] .result-card { background: #181E26 !important; border-color: #2B3442 !important; }
+body.jp-eda-dark .result-dock[data-state="ok"] .result-card { background: #132A1C !important; border-color: #2EA043 !important; }
+body.jp-eda-dark .result-dock[data-state="warn"] .result-card { background: #2E2311 !important; border-color: #D29922 !important; }
+body.jp-eda-dark .result-dock[data-state="err"] .result-card { background: #311718 !important; border-color: #F85149 !important; }
+body.jp-eda-dark .result-dock[data-state="info"] .result-card { background: #15253A !important; border-color: #2F81F7 !important; }
+body.jp-eda-dark .result-code, body.jp-eda-dark .result-name { color: #F0F6FC !important; }
+body.jp-eda-dark .result-meta, body.jp-eda-dark .result-format, body.jp-eda-dark .result-empty-sub { color: #B1BAC4 !important; }
+body.jp-eda-dark .result-card .btn-ghost { color: #E6EDF3 !important; border: 1px solid #3D495C; }
 </style>
 <script id="jp-pda-script">
 (function () { if (window.__jpPdaInit) return; window.__jpPdaInit = true; document.title = 'JP ' + document.title;
