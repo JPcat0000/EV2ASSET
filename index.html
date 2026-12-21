@@ -312,6 +312,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg></button></div></header>
+    <button id="toggleHeaderBtn" class="header-collapse-strip" type="button" title="收合／展開頂部標題與PDA列" aria-expanded="true">▲</button>
     <nav class="top-tab-bar" role="tablist" aria-label="主導覽">
       <button class="nav-btn active" data-tab="scan" type="button">條碼</button>
       <button class="nav-btn" data-tab="scanner" type="button">掃槍</button>
@@ -319,7 +320,6 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
       <button class="nav-btn" data-tab="ocr" type="button">文字</button>
       <button class="nav-btn" data-tab="inventory" type="button">清單<span id="navIssueBadge" class="nav-badge-inline hidden">0</span></button>
       <button class="nav-btn" data-tab="data" type="button">資料</button>
-      <button id="toggleHeaderBtn" class="nav-btn nav-collapse-btn" type="button" title="收合／展開頂部標題與PDA列" aria-expanded="true">▲</button>
     </nav>
     <main class="main-viewport">
       <section id="viewScan" class="tab-view active" data-scan-mode="scan" aria-label="條碼掃描">
@@ -334,22 +334,20 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
         <div id="topActionBar" class="top-action-bar">
           <div class="action-group mode-cam-only">
             <button id="topCamToggleBtn" class="act-btn act-primary" type="button">開相機</button>
-            <button id="toggleTorchBtn" class="act-btn" type="button" title="補光燈" disabled>補光</button>
             <button id="cycleZoomBtn" class="act-btn" type="button" title="數位變焦">1x</button>
           </div>
           <div class="action-group mode-scan-only">
             <button id="cycleModeBtn" class="act-btn" type="button" title="掃描框比例">1D+QR</button>
             <button id="autoAssistBtn" class="act-btn active" type="button" title="自動辨識">自動</button>
             <label class="act-btn" for="photoDecodeInput" title="拍照辨識條碼">拍照</label>
-            <button id="simulateScanBtn" class="act-btn" type="button" title="模擬掃描">模擬</button>
           </div>
           <div class="action-group mode-visual-only">
             <button id="openVisualBtn" class="act-btn act-primary" type="button">拍攝辨識</button>
             <label class="act-btn" for="visualPhotoInput">選相簿</label>
           </div>
           <div class="action-group mode-ocr-only">
-            <button id="openOcrBtn" class="act-btn act-primary" type="button">擷取文字</button>
-            <label class="act-btn" for="ocrPhotoInput">拍照OCR</label>
+            <button id="openOcrBtn" class="act-btn act-primary" type="button">拍攝辨識</button>
+            <label class="act-btn" for="ocrPhotoInput">選相簿</label>
           </div>
           <div class="action-group mode-scanner-only">
             <button id="toggleSoftKbBtn" class="act-btn" type="button" title="切換軟鍵盤">鍵盤</button>
@@ -384,8 +382,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
             <button id="standbyVisualBtn" type="button"></button>
           </div>
           <input id="photoDecodeInput" type="file" accept="image/*" capture="environment" class="sr-only">
-          <input id="ocrPhotoInput" type="file" accept="image/*" capture="environment" class="sr-only">
-          <input id="visualPhotoInput" type="file" accept="image/*" capture="environment" class="sr-only"></div>
+          <input id="ocrPhotoInput" type="file" accept="image/*" class="sr-only">
+          <input id="visualPhotoInput" type="file" accept="image/*" class="sr-only"></div>
         <div class="result-dock" id="resultDock" data-state="idle">
           <div id="resultCard" class="result-card" role="status" aria-live="polite">
             <div id="resultEmpty" class="result-empty"><span class="result-empty-title">等待掃描資產條碼</span>
@@ -544,9 +542,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
             <option value="eng+chi_tra+chi_sim">英數 + 繁／簡體中文</option>
             <option value="eng+chi_tra+jpn">英數 + 繁中 + 日文</option><option value="eng+chi_tra+kor">英數 + 繁中 + 韓文</option>
           </select><div class="ocr-capture-row">
-            <label class="btn btn-primary btn-sm" for="ocrPhotoInput">拍照辨識文字</label>
-            <button id="ocrCaptureLiveBtn" class="btn btn-secondary btn-sm" type="button">擷取目前鏡頭</button>
-            <button id="ocrDemoBtn" class="btn btn-ghost btn-sm" type="button">模擬銘牌</button></div></div>
+            <label class="btn btn-primary btn-sm" for="ocrPhotoInput">選相簿</label>
+            <button id="ocrCaptureLiveBtn" class="btn btn-secondary btn-sm" type="button">拍攝辨識</button></div></div>
         <div id="ocrProgressBox" class="ocr-progress-box hidden"><div class="ocr-progress-head">
             <span id="ocrProgressText">準備辨識…</span><span id="ocrProgressPct" class="mono">0%</span></div>
           <div class="ocr-progress-track"><div id="ocrProgressFill" style="width:0%"></div></div></div>
@@ -614,9 +611,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
           <h3 id="visualTitle" class="sheet-title">拍物件去背與比對</h3></div>
         <button id="closeVisualBtn" class="icon-btn" type="button" aria-label="關閉">✕</button></div>
       <div class="sheet-body"><div class="ocr-capture-row">
-          <label class="btn btn-primary btn-sm" for="visualPhotoInput">拍照比對／建檔</label>
-          <button id="visualCaptureLiveBtn" class="btn btn-secondary btn-sm" type="button">擷取目前鏡頭</button>
-          <button id="visualDemoBtn" class="btn btn-secondary btn-sm" type="button">模擬物件</button></div>
+          <label class="btn btn-primary btn-sm" for="visualPhotoInput">選相簿</label>
+          <button id="visualCaptureLiveBtn" class="btn btn-secondary btn-sm" type="button">拍攝辨識</button></div>
         <div class="visual-control-bar"><label class="visual-toggle-label">
             <input id="visualRemoveBgToggle" type="checkbox" checked><span>自動去背（保留物件主體）</span></label>
           <span id="visualEnginePill" class="tag-neutral">待機中</span></div>
@@ -2252,8 +2248,8 @@ window.AssetVisualEngine = (() => {
     $('#cameraHud').classList.toggle('hidden', !isRunning);
     $('#liveStatusChip').classList.toggle('hidden', !isRunning); if (isRunning) {
       const st = window.AssetScannerEngine.getStatus(); $('#liveEngineText').textContent = st.engine;
-      $('#toggleTorchBtn').disabled = !st.torchSupported;
-      $('#toggleTorchBtn').classList.toggle('active', st.torchEnabled);
+      if ($('#toggleTorchBtn')) $('#toggleTorchBtn').disabled = !st.torchSupported;
+      $('#toggleTorchBtn')?.classList.toggle('active', st.torchEnabled);
       $('#cycleZoomBtn').textContent = `${st.currentZoom}x`;
       $('#cameraHintPill').textContent = state.settings.autoAssist !== false
         ? '對準條碼秒掃；無條碼時停留 1.5 秒自動辨識物件／文字'
@@ -2342,9 +2338,9 @@ window.AssetVisualEngine = (() => {
       showToast(`已新增並切換至：${trimmed}`); });
     $('#startCameraBtn').addEventListener('click', startCamera);
     $('#stopCameraBtn').addEventListener('click', () => stopCamera());
-    $('#toggleTorchBtn').addEventListener('click', async () => {
+    $('#toggleTorchBtn')?.addEventListener('click', async () => {
       const on = await window.AssetScannerEngine.toggleTorch();
-      $('#toggleTorchBtn').classList.toggle('active', on); showToast(on ? '已開啟補光燈' : '已關閉補光燈', 1400); });
+      $('#toggleTorchBtn')?.classList.toggle('active', on); showToast(on ? '已開啟補光燈' : '已關閉補光燈', 1400); });
     $('#cycleZoomBtn').addEventListener('click', async () => {
       const z = await window.AssetScannerEngine.cycleZoom();
       $('#cycleZoomBtn').textContent = `${z}x`;
@@ -2368,7 +2364,7 @@ window.AssetVisualEngine = (() => {
       window.AssetAudio.unlock(); processScannedCode(val, '手動輸入'); input.value = ''; };
     $('#manualSubmitBtn').addEventListener('click', submitManual);
     $('#manualCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault();
-        submitManual(); } }); $('#simulateScanBtn').addEventListener('click', () => { window.AssetAudio.unlock();
+        submitManual(); } }); $('#simulateScanBtn')?.addEventListener('click', () => { window.AssetAudio.unlock();
       if (!state.dataset) { state.dataset = provider.getDemoDataset(); state.currentZone = '新桃科廠3F EV LAB';
         rebuildIndex(); persist(); renderAll(); showToast('已自動載入範例清單並設定盤點區為「新桃科廠3F EV LAB」', 2600); }
       const inZone = assetList.find(a => a.location === state.currentZone && !state.scans[a.key]) || assetList[0];
@@ -2419,7 +2415,7 @@ window.AssetVisualEngine = (() => {
     $('#visualCaptureLiveBtn').addEventListener('click', async () => { try { visualFocusPoint = { x: 0.5, y: 0.5 };
         const canvas = window.AssetVisualEngine.videoToCanvas($('#cameraVideo'), 640);
         await processVisualCanvas(canvas); } catch (err) { showToast(err.message || '無法擷取鏡頭畫面', 3000); } });
-    $('#visualDemoBtn').addEventListener('click', async () => { visualFocusPoint = { x: 0.5, y: 0.5 };
+    $('#visualDemoBtn')?.addEventListener('click', async () => { visualFocusPoint = { x: 0.5, y: 0.5 };
       const demo = window.AssetVisualEngine.getDemoObjectCanvas(visualDemoIdx++);
       await processVisualCanvas(demo.canvas, { suggestedName: demo.suggestedName }); });
     $('#visualRemoveBgToggle').addEventListener('change', () => {
@@ -2559,7 +2555,7 @@ window.AssetVisualEngine = (() => {
       if (!file) return; runOcrTask((lang, onProg) => window.AssetOcrEngine.recognizeFile(file, lang, onProg)); });
     $('#ocrCaptureLiveBtn').addEventListener('click', () => {
       runOcrTask((lang, onProg) => window.AssetOcrEngine.recognizeVideo($('#cameraVideo'), lang, onProg)); });
-    $('#ocrDemoBtn').addEventListener('click', () => {
+    $('#ocrDemoBtn')?.addEventListener('click', () => {
       const demo = window.AssetOcrEngine.getDemoOcrResult(ocrDemoIdx++); applyOcrResult(demo); });
     $$('.ocr-mode-btn').forEach(btn => { btn.addEventListener('click', () => { ocrAssignMode = btn.dataset.ocrMode;
         $$('.ocr-mode-btn').forEach(b => b.classList.toggle('active', b === btn)); }); });
@@ -2682,8 +2678,8 @@ body.jp-eda-dark textarea { background: #0D1117 !important; color: #E6EDF3 !impo
 #jp-pda-hud .jp-btn.active { background: #238636; border-color: #2EA043; color: #fff; }
 #jp-pda-hud .jp-btn.warn { background: #9E6A03; border-color: #D29922; color: #fff; }
 #jp-pda-hud .jp-tag { margin-left: auto; color: #8B949E; font-size: 10px; white-space: nowrap; }
-.top-tab-bar { flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, 1fr) 34px; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 20; }
-.top-tab-bar .nav-collapse-btn { font-size: 12px; color: var(--text-muted); border-left: 1px solid var(--border); }
+.header-collapse-strip { flex: 0 0 auto; width: 100%; height: 18px; border: none; border-bottom: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); font-size: 10px; line-height: 18px; text-align: center; cursor: pointer; display: block; padding: 0; }
+.top-tab-bar { flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--surface); border-bottom: 1px solid var(--border); z-index: 20; }
 body.header-collapsed .top-bar, body.header-collapsed #jp-pda-hud { display: none !important; }
 .top-tab-bar .nav-btn { position: relative; flex-direction: row !important; white-space: nowrap; height: 40px; border: none; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; border-bottom: 2px solid transparent; padding: 0 2px; }
 .top-tab-bar .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-soft); }
