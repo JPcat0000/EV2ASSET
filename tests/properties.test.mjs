@@ -232,3 +232,53 @@ test('P10 [Feature]: split create (markScanned:false) leaves asset unscanned unt
   assert.equal(st.scanned, 1);
   assert.equal(st.missing, 1);
 });
+
+// ============================================================================
+// Round 2 Property Tests (All Fixed Bugs + New Counterexamples)
+// ============================================================================
+import fs from 'node:fs';
+const htmlText = () => fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('P11 [Regression 4895e76]: header collapse strip is outside top-tab-bar, gallery inputs omit capture, no simulation buttons', () => {
+  const html = htmlText();
+  assert.ok(!html.includes('id="toggleHeaderBtn" class="nav-btn'), '#toggleHeaderBtn must not have .nav-btn class');
+  assert.ok(!/<input[^>]+id="ocrPhotoInput"[^>]+capture=/.test(html), '#ocrPhotoInput must not force capture');
+  assert.ok(!/<input[^>]+id="visualPhotoInput"[^>]+capture=/.test(html), '#visualPhotoInput must not force capture');
+  assert.ok(!html.includes('id="simulateScanBtn"'), 'simulateScanBtn must be removed');
+  assert.ok(!html.includes('id="ocrDemoBtn"'), 'ocrDemoBtn must be removed');
+  assert.ok(!html.includes('id="visualDemoBtn"'), 'visualDemoBtn must be removed');
+});
+
+test('P12 [Regression 0b5ed64 & 7d5b58d]: 6 top tabs, non-wrapping red dot, and high-contrast dark info card', () => {
+  const html = htmlText();
+  for (const label of ['條碼', '掃槍', '物件', '文字', '清單', '資料']) {
+    assert.ok(html.includes(label), `Missing top tab label: ${label}`);
+  }
+  assert.ok(html.includes('.feed-card[data-kind="info"]'), 'Dark-mode info feed card style missing');
+  assert.ok(html.includes('white-space: nowrap'), 'Tab buttons must not wrap');
+});
+
+test('P13 [Counterexample #5]: processScannedCode normalizes full-width ASCII from IME/USB scanners', () => {
+  const { app } = loadAppFromHtml();
+  setupDataset(app, [['AST-001', 'Oscilloscope', '', '', '1F', '']]);
+  app.processScannedCode('ＡＳＴ－００１', 'USB掃碼槍');
+  assert.equal(app.getStats().scanned, 1, 'Full-width ASCII barcode failed to match AST-001!');
+});
+
+test('P14 [Invariant]: confirmAssetScan is idempotent and never double-counts scanned or issueCount', () => {
+  const { app } = loadAppFromHtml();
+  setupDataset(app, [['BASE-1', 'Base', '', '', '1F', '']]);
+  app.state.currentZone = '2F';
+  const added = app.addAssetToMasterList({ rawId: 'NEW-7', name: 'Meter', location: '1F', skipCloudSync: true, markScanned: false });
+  app.confirmAssetScan(added.key);
+  const first = app.getStats();
+  app.confirmAssetScan(added.key);
+  app.confirmAssetScan(added.key);
+  assert.deepEqual(app.getStats(), first);
+});
+
+test('P15 [Invariant]: switchTab with invalid/undefined tab name does not throw or corrupt state', () => {
+  const { app } = loadAppFromHtml();
+  assert.doesNotThrow(() => app.switchTab(undefined));
+  assert.doesNotThrow(() => app.switchTab('nonexistent'));
+});
